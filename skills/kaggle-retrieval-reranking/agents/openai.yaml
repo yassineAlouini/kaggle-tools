@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaggle Retrieval & Reranking"
+  short_description: "Top-K retrieve-and-rerank ceiling audits, margin-preserving fusion, and pairwise rank-1 challengers"
+  default_prompt: "Use $kaggle-retrieval-reranking to audit my candidate recall ceiling, within-group fusion, and reranking contracts."

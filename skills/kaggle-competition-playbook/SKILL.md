@@ -5,12 +5,16 @@ description: Use when starting, planning or steering any Kaggle competition — 
 
 # Kaggle Competition Playbook
 
-Cross-competition lessons from AIMO3, BirdCLEF 2026, ROGII Wellbore, Nemotron
-reasoning, Biohub cell tracking, March Mania, Stanford RNA 3D and ARC-AGI-3.
-Domain-specific skills: `kaggle-code-competitions`, `kaggle-audio-bioacoustics`,
-`kaggle-llm-reasoning`, `kaggle-llm-finetuning`, `kaggle-tabular`,
-`kaggle-medical-imaging`. Read the latter for weak report labels, anatomical
-inputs, teacher dependencies and site-held-out evaluation.
+Cross-competition lessons from AIMO3, BirdCLEF 2026, RSNA Knee 2026, Enveda
+CASMI-26, ROGII Wellbore, Nemotron reasoning, Biohub cell tracking, March Mania,
+Stanford RNA 3D and ARC-AGI-3.
+Domain-specific skills: `kaggle-code-competitions`, `kaggle-retrieval-reranking`,
+`kaggle-writeup-and-closeout`, `kaggle-leaderboard-analysis`,
+`kaggle-audio-bioacoustics`, `kaggle-llm-reasoning`, `kaggle-llm-finetuning`,
+`kaggle-tabular`, `kaggle-medical-imaging`. Read `kaggle-medical-imaging` for
+weak report labels, anatomical inputs, teacher dependencies and site-held-out
+evaluation; read `kaggle-retrieval-reranking` for top-K ceiling decomposition,
+small-group z-score saturation and pairwise/soft-margin rerankers.
 
 ## 1. Before any modelling: read the metric *code*
 
@@ -48,8 +52,18 @@ Track the ratio `CV/LB` per family of change. Offline gains often do not transfe
   **declare the family dead** and write it in a "do NOT retry" list.
 - A local "oracle" on the few visible test rows is a do-no-harm check, **not** an LB
   proxy (ROGII: 0.005 locally vs 9.15 LB for the same model).
-- Tiny public LBs (BirdCLEF public = 3 windows / 34% slice) are mostly noise;
-  ±0.001 is not a signal.
+- Tiny public LBs (BirdCLEF public = 3 windows / 34% slice; CASMI-26 public ≈
+  125 molecules) are noisy; ±0.001 is not a signal. Compute paired per-item SE
+  ($s_D / \sqrt{N_{\text{split}}}$) before discarding a CV-backed change on a
+  public tie or small dip: in [Enveda CASMI-26](../kaggle-retrieval-reranking/references/enveda-casmi26.md),
+  paired SE on ~125 public queries was ~0.0079 — `Probe G` (ref `59809108`) tied
+  `0.531` Public yet gained `+0.010` Private (`0.382 → 0.392`, #175 Silver), and
+  direct forward channels (`59853663`, `59853669`) lost `−0.004`/`−0.006` Public
+  yet gained `+0.005`/`+0.006` Private over their `cut96` control.
+- Always run a sensitivity check on small-N CV–LB correlations by adding back
+  failed probes: in CASMI-26, `ur_v2` vs. Private Pearson $r$ dropped from
+  `+0.948` (5 selected runs) to `+0.664` (adding `Probe B`) to `−0.385` across
+  all 9 final-week runs once global-tail regressions (`Probes A/D/C`) were included.
 - **With noisy training labels, OOF scored against those labels can reward fitting the
   noise.** RSNA Knee 2026 (LLM-extracted report labels): leak-free self-distillation
   raised every local metric (report-label OOF +0.008, confident-label OOF +0.004, a
@@ -139,6 +153,13 @@ plateaued, use a proxy on the *hard* folds, and use TPE + MedianPruner.
   artefacts (e.g. adapter file size > 0) before submitting.
 - Scoring workers vary in speed: identical code can score once and TIMEOUT next.
   Keep a healthy time margin and re-submit before concluding code is broken.
+- **Final-2 selection & API pagination:** Kaggle's submission API export omits
+  Final-2 selection checkboxes — verify checked entries directly in the Kaggle
+  UI before deadline. When Public LB is small or tied (CASMI-26: six `0.531`
+  runs spanned `0.380–0.392` Private), hedge a precision anchor with a
+  mechanistically distinct CV-backed challenger. When fetching full submission
+  history via `ApiListSubmissionsRequest`, paginate with `page_token` (not
+  `page=1..N`).
 
 ## 8. External data and public weights
 

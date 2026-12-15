@@ -1,3 +1,26 @@
+# 1.1.0 (2026-12-15)
+
+Adds two general competition skills distilled from the Enveda CASMI-26 Silver Medal
+campaign (`#175 / 7,425`, Private MRR@25 `0.392`, `+1,829` climb) and updates the
+core playbook and code-competition skills with newly verified failure modes:
+
+* **`kaggle-retrieval-reranking` (new):** Top-$K$ recall-ceiling decomposition
+  (`MRR@K = Recall@K * E[1/r | r <= K]`), defeating 2-candidate $z$-score saturation
+  via antisymmetric pairwise rank-1 challengers and soft-margin variance floors,
+  protecting frozen meta-ranker inputs and admission-vs-ranking score contracts,
+  avoiding cross-group tail reshuffling, and source-held-out rescue validation.
+  Includes the [Enveda CASMI-26 case study](skills/kaggle-retrieval-reranking/references/enveda-casmi26.md).
+* **`kaggle-writeup-and-closeout` (new):** Code-verified writeup math audits,
+  immediate-parent attribution and CV–LB sensitivity checks, CLI-parameterized
+  publication figure QA + table regression tests, adversarial peer review, and a
+  full post-competition closeout sweep (parallel-agent edits, systemd user units,
+  Dagu schedules, cloud runtimes, and disk cleanup).
+* **`kaggle-competition-playbook` & `kaggle-code-competitions`:** Added paired-SE
+  uncertainty calibration, selection-sensitive CV correlation checks, Final-2 UI
+  verification and `page_token` pagination, competition-slug-first input discovery
+  against sibling benchmark datasets, dynamic-import `spawn` multiprocessing
+  guards, and CLI flag dry-run checks.
+
 # 1.0.0 (2026-11-15)
 
 The first stable release of the modern kaggle-tools: **nine agent skills**, a
