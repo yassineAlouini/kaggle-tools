@@ -19,10 +19,16 @@ silently in the re-run. Run `kt check <kernel_dir>` (from `kaggle-tools`) before
 | Models | `/kaggle/input/<model>/<framework>/<variation>/<version>/` |
 | Writable | `/kaggle/working/` only (plus `/kaggle/tmp`) |
 
-The layout differs between script and notebook kernels and has changed over time.
-Use `kaggle_tools.env.competition_dir` / `dataset_dir`, which try all layouts and fail
-listing every path tried. Don't "fix" a vendored notebook's working paths to a newer
-layout — that broke ROGII.
+The layout differs between script and notebook kernels and has changed over time
+(and live Kaggle VMs can alternate between `/kaggle/input/competitions/<slug>/`
+and `/kaggle/input/<slug>/`). Never resolve competition files with an unscoped
+alphabetical filename search (`find`/`glob` for `test.parquet`): in Enveda
+CASMI-26, alphabetical lookup matched an attached benchmark dataset's
+`test.parquet` (120 rows) before `enveda-CASMI26-.../test.parquet` (400 rows)
+on legacy-mount VMs, silently disabling Stage 1. Use
+`kaggle_tools.env.competition_dir` / `dataset_dir`, which try explicit
+slug-qualified layouts first and fail listing every path tried. Don't "fix" a
+vendored notebook's working paths to a newer layout — that broke ROGII.
 
 ## The submission file
 
@@ -43,7 +49,16 @@ layout — that broke ROGII.
   Avoid bare `assert`; wrap optional stages in try/except with a fallback.
 - **But beware silent fallbacks.** A missing wheel → ImportError caught → uniform
   prior written → LB 0.500. Log loudly, and grep the save-mode log for `ImportError`,
-  `FileNotFoundError` and "fallback" before submitting.
+  `FileNotFoundError` and "fallback" before submitting. Dry-run every wrapper CLI
+  flag (`--help` + unit test) before pushing: in CASMI-26 an unregistered
+  `argparse` flag (`--vt-weight`) would have exited `rc=2` and silently skipped
+  Stage 1 if not caught by pre-submit audit.
+- **Dynamic-import `spawn` multiprocessing trap:** Modules loaded dynamically
+  via `importlib.util.spec_from_file_location` cannot be unpickled by `spawn`
+  worker processes (`ModuleNotFoundError` once batch/candidate size crosses a
+  parallel threshold, caught in CASMI-26 `F0_IsoFT` at ≥128 candidates). Force
+  `n_workers=1` for dynamically loaded modules or import them from a normal
+  `sys.path` package, and smoke-test at full candidate scale.
 - Hidden test is usually larger than the public sample: budget time for the real size.
 
 ## Offline packages

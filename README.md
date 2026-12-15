@@ -10,14 +10,15 @@ wrong in real ones.
 Each piece exists because something failed: a silent "Submission Scoring Error", a
 notebook that timed out on the hidden test, a P100 that current PyTorch can no longer
 run, a re-run without internet, an out-of-fold gain that never reached the leaderboard.
-The lessons come from AIMO3, BirdCLEF 2026, RSNA Knee 2026, ROGII Wellbore Geology,
-NVIDIA Nemotron, Biohub cell tracking and ARC-AGI-2.
+The lessons come from AIMO3, BirdCLEF 2026, RSNA Knee 2026, Enveda CASMI-26,
+ROGII Wellbore Geology, NVIDIA Nemotron, Biohub cell tracking and ARC-AGI-2.
 
 The repository has two independent parts:
 
-- **[Agent skills](#agent-skills)**: a Claude Code plugin of 9 skills that guide an
-  agent through CV design, code-competition submissions, LLM inference and fine-tuning
-  on Kaggle GPUs, leaderboard analysis, and domain-specific pipelines. Recommendations are tied to the
+- **[Agent skills](#agent-skills)**: a Claude Code plugin of 11 skills that guide an
+  agent through CV design, code-competition submissions, retrieve-and-rerank pipelines,
+  LLM inference and fine-tuning on Kaggle GPUs, leaderboard analysis, final writeups
+  and closeout, and domain-specific pipelines. Recommendations are tied to the
   competition results that motivated them.
 - **[Python package](#python-package)**: `kaggle_tools`, small utilities for
   notebooks that must survive Kaggle's offline, time-limited re-runs, plus the `kt`
@@ -29,6 +30,8 @@ The repository has two independent parts:
 |---|---|
 | `kaggle-competition-playbook` | reading the metric code, CV design, CV→LB transfer, experiment selection, ensembling, submission quota |
 | `kaggle-code-competitions` | offline re-runs, data paths, wheels, accelerators, time limits, push workflow, pre-submit checklist |
+| `kaggle-retrieval-reranking` | top-K retrieve-and-rerank ceiling decomposition, small-group z-score saturation, antisymmetric pairwise challengers, soft-margin fusion, admission contracts |
+| `kaggle-writeup-and-closeout` | code-verified solution writeups, statistical sensitivity checks, figure QA, adversarial review, post-competition repo/service closeout |
 | `kaggle-leaderboard-analysis` | public/private rank shifts and yearly competition progress reports |
 | `kaggle-audio-bioacoustics` | BirdCLEF-style soundscapes: Perch embeddings + probes + temporal model + rank blend |
 | `kaggle-llm-reasoning` | AIMO-style math: model choice, vLLM, tool-integrated reasoning, voting, time budget |
@@ -68,11 +71,14 @@ Keep each folder's `references/` directory when copying.
 
 ### Case studies
 
-The [RSNA Knee 2026 case study](skills/kaggle-medical-imaging/references/rsna-knee-2026.md)
-and its [first-place extension](skills/kaggle-medical-imaging/references/rsna-knee-2026-winner.md)
-extract evidence from the 1st-, 5th- and 22nd-place writeups, with ablation limits and
-source links. The medical-imaging skill applies the transferable decisions; the playbook
-and code-competition skills carry the validation, blending and shared-inference lessons.
+- The [Enveda CASMI-26 case study](skills/kaggle-retrieval-reranking/references/enveda-casmi26.md)
+  records our Silver-medal (`#175 / 7,425`, Private MRR@25 `0.392`, `+1,829` climb)
+  controlled final-week ablations, attribution limits, and CV–LB sensitivity checks.
+- The [RSNA Knee 2026 case study](skills/kaggle-medical-imaging/references/rsna-knee-2026.md)
+  and its [first-place extension](skills/kaggle-medical-imaging/references/rsna-knee-2026-winner.md)
+  extract evidence from the 1st-, 5th- and 22nd-place writeups, with ablation limits and
+  source links. The domain skills apply the transferable decisions; the playbook
+  and code-competition skills carry the validation, blending and shared-inference lessons.
 
 ## Python package
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaggle Writeup & Closeout"
+  short_description: "Peer-reviewed solution writeups, figure QA, and clean post-competition closeout"
+  default_prompt: "Use $kaggle-writeup-and-closeout to audit WRITEUP.md, check figures and attributions, and run the competition closeout hygiene sweep."
